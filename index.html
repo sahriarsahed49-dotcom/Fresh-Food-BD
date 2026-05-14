@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fresh Food BD - Order Fresh Products Online</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .left-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .right-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Tabs Navigation */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      border-bottom: 2px solid #ddd;
+      margin-bottom: 20px;
+    }
+
+    .tab-button {
+      padding: 12px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1em;
+      color: #666;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .tab-button.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab-button:hover {
+      color: #667eea;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Search and Filter */
+    .search-filter {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1em;
+    }
+
+    .search-bar button {
+      padding: 12px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .category-filter {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      padding: 8px 15px;
+      background: white;
+      border: 2px solid #ddd;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .category-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    /* Products Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .card:hover {
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transform: translateY(-5px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 15px;
+    }
+
+    .card h3 {
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 1.1em;
+    }
+
+    .card-category {
+      font-size: 0.85em;
+      color: #999;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: #667eea;
+      font-size: 1.3em;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: #f0f0f0;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .qty-display {
+      width: 35px;
+      text-align: center;
+      padding: 5px 0;
+    }
+
+    .add-btn {
+      flex: 1;
+      padding: 10px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    .add-btn:hover {
+      background: #5568d3;
+    }
+
+    /* Cart Section */
+    .cart-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .cart-header h2 {
+      color: #333;
+      font-size: 1.3em;
+    }
+
+    .cart-badge {
+      background: #667eea;
+      color: white;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .cart-items {
+      max-height: 400px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: white;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-info {
+      flex: 1;
+    }
+
+    .item-name {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .item-price {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .item-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .remove-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .remove-btn:hover {
+      background: #ee5a52;
+    }
+
+    .cart-totals {
+      background: white;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .total-row:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .total-row.grand-total {
+      background: #f0f0f0;
+      padding: 10px;
+      margin: 10px -15px -15px -15px;
+      border-radius: 0 0 5px 5px;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .discount-value {
+      color: #27ae60;
+      font-weight: bold;
+    }
+
+    .cart-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-secondary {
+      padding: 12px;
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #ee5a52;
+    }
+
+    /* Coupon Section */
+    .coupon-section {
+      background: white;
+      padding: 15px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+      margin-bottom: 15px;
+    }
+
+    .coupon-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .coupon-input input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+
+    .coupon-input button {
+      padding: 10px 15px;
+      background: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .coupon-input button:hover {
+      background: #229954;
+    }
+
+    .coupon-list {
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    .coupon-list p {
+      margin-bottom: 8px;
+      padding: 8px;
+      background: #f0f0f0;
+      border-radius: 5px;
+    }
+
+    /* Order Form */
+    .order-form {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+
+    .order-form h3 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1em;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Payment Methods */
+    .payment-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .payment-option:hover {
+      border-color: #667eea;
+      background: #f8f9fa;
+    }
+
+    .payment-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .payment-option label {
+      flex: 1;
+      margin: 0;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    /* Order History */
+    .order-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    .order-history-table th,
+    .order-history-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .order-history-table th {
+      background: #f8f9fa;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .order-history-table tr:hover {
+      background: #f8f9fa;
+    }
+
+    .order-date {
+      color: #666;
+      font-size: 0.9em;
+    }
+
+    .order-items {
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    .order-amount {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+      font-size: 1.5em;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .modal-close {
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #c3e6cb;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.8em;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 3em;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🛒 Fresh Food BD</h1>
+    <p>Order Fresh Products Online - Delivered to Your Doorstep</p>
+  </header>
+
+  <div class="main-content">
+    <!-- LEFT SECTION: Products -->
+    <div class="left-section">
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-button active" onclick="switchTab('products')">🛍️ Products</button>
+        <button class="tab-button" onclick="switchTab('history')">📋 Order History</button>
+      </div>
+
+      <!-- Products Tab -->
+      <div id="products" class="tab-content active">
+        <!-- Search and Filter -->
+        <div class="search-filter">
+          <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search products..." onkeyup="searchProducts()">
+            <button onclick="searchProducts()">Search</button>
+          </div>
+          
+          <div class="category-filter">
+            <button class="category-btn active" onclick="filterByCategory('all')">All Categories</button>
+            <button class="category-btn" onclick="filterByCategory('Fruits')">🍎 Fruits</button>
+            <button class="category-btn" onclick="filterByCategory('Dairy')">🥛 Dairy</button>
+            <button class="category-btn" onclick="filterByCategory('Vegetables')">🥬 Vegetables</button>
+            <button class="category-btn" onclick="filterByCategory('Eggs')">🥚 Eggs</button>
+          </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid">
+          <!-- Products will be inserted here by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Order History Tab -->
+      <div id="history" class="tab-content">
+        <div class="order-form">
+          <h3>📋 Order History</h3>
+          <div id="orderHistoryContainer">
+            <!-- Order history will be inserted here by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SECTION: Cart and Order -->
+    <div class="right-section">
+      <!-- Cart Section -->
+      <div class="cart-section">
+        <div class="cart-header">
+          <h2>🛒 My Cart</h2>
+          <div class="cart-badge" id="cartCount">0</div>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+          <div class="empty-state">
+            <div class="empty-state-icon">🛒</div>
+            <p>Your cart is empty</p>
+          </div>
+        </div>
+
+        <!-- Coupon Section -->
+        <div class="coupon-section">
+          <h4>🎟️ Apply Coupon Code</h4>
+          <div class="coupon-input">
+            <input type="text" id="couponInput" placeholder="Enter coupon code">
+            <button onclick="applyCoupon()">Apply</button>
+          </div>
+          <div class="coupon-list" id="couponList">
+            <p><strong>Available Coupons:</strong></p>
+            <p>🎉 <strong>WELCOME10</strong> - 10% off</p>
+            <p>🎉 <strong>BULK20</strong> - 20% off on orders over 5000 Tk</p>
+            <p>🎉 <strong>FRESH15</strong> - 15% off on vegetables</p>
+          </div>
+        </div>
+
+        <!-- Cart Totals -->
+        <div class="cart-totals">
+          <div class="total-row">
+            <span>Subtotal:</span>
+            <span id="subtotal">0 Tk</span>
+          </div>
+          <div class="total-row">
+            <span>Discount:</span>
+            <span id="discount" class="discount-value">0 Tk</span>
+          </div>
+          <div class="total-row">
+            <span>Delivery Fee:</span>
+            <span id="deliveryFee">0 Tk</span>
+          </div>
+          <div class="total-row grand-total">
+            <span>Total:</span>
+            <span id="total">0 Tk</span>
+          </div>
+        </div>
+
+        <!-- Cart Buttons -->
+        <div class="cart-buttons">
+          <button class="btn-primary" onclick="proceedToCheckout()" id="checkoutBtn">Proceed to Checkout</button>
+          <button class="btn-secondary" onclick="clearCart()">Clear Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeCheckoutModal()">&times;</span>
+    <h2>📦 Complete Your Order</h2>
+    
+    <div class="order-form">
+      <div class="form-group">
+        <label for="orderName">Your Name *</label>
+        <input type="text" id="orderName" placeholder="Enter your full name">
+      </div>
+
+      <div class="form-group">
+        <label for="orderPhone">Phone Number *</label>
+        <input type="tel" id="orderPhone" placeholder="Enter your phone number (e.g., 01xxxxxxxxx)">
+      </div>
+
+      <div class="form-group">
+        <label for="orderEmail">Email Address</label>
+        <input type="email" id="orderEmail" placeholder="Enter your email (optional)">
+      </div>
+
+      <div class="form-group">
+        <label for="orderAddress">Delivery Address *</label>
+        <textarea id="orderAddress" placeholder="Enter your full delivery address"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="deliveryDistrict">District *</label>
+        <select id="deliveryDistrict" onchange="updateDeliveryFee()">
+          <option value="">Select District</option>
+          <option value="dhaka">Dhaka (100 Tk)</option>
+          <option value="chittagong">Chittagong (150 Tk)</option>
+          <option value="sylhet">Sylhet (200 Tk)</option>
+          <option value="khulna">Khulna (200 Tk)</option>
+          <option value="rajshahi">Rajshahi (200 Tk)</option>
+          <option value="barisal">Barisal (250 Tk)</option>
+          <option value="rangpur">Rangpur (250 Tk)</option>
+        </select>
+      </div>
+
+      <h4 style="margin-top: 20px; margin-bottom: 10px;">Payment Method</h4>
+      <div class="payment-methods">
+        <div class="payment-option">
+          <input type="radio" id="whatsapp" name="payment" value="whatsapp" checked>
+          <label for="whatsapp">WhatsApp (Click to Order)</label>
+        </div>
+        <div class="payment-option">
+          <input type="radio" id="bkash" name="payment" value="bkash">
+          <label for="bkash">bKash Payment</label>
+        </div>
+        <div class="payment-option">
+          <input type="radio" id="nagad" name="payment" value="nagad">
+          <label for="nagad">Nagad Payment</label>
+        </div>
+        <div class="payment-option">
+          <input type="radio" id="cod" name="payment" value="cod">
+          <label for="cod">Cash on Delivery</label>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="placeOrder()" style="width: 100%; margin-top: 20px;">Place Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Product Database
+  const products = [
+    { id: 1, name: 'Organic Fruits Mix', category: 'Fruits', price: 200, image: 'https://via.placeholder.com/200/FF6B6B/FFFFFF?text=Fruits' },
+    { id: 2, name: 'Fresh Milk', category: 'Dairy', price: 80, image: 'https://via.placeholder.com/200/4ECDC4/FFFFFF?text=Milk' },
+    { id: 3, name: 'Fresh Vegetables', category: 'Vegetables', price: 150, image: 'https://via.placeholder.com/200/95E1D3/FFFFFF?text=Vegetables' },
+    { id: 4, name: 'Farm Fresh Eggs (12pcs)', category: 'Eggs', price: 120, image: 'https://via.placeholder.com/200/F38181/FFFFFF?text=Eggs' },
+    { id: 5, name: 'Ripe Mango (6pcs)', category: 'Fruits', price: 250, image: 'https://via.placeholder.com/200/AA96DA/FFFFFF?text=Mango' },
+    { id: 6, name: 'Fresh Yogurt', category: 'Dairy', price: 60, image: 'https://via.placeholder.com/200/FCBAD3/FFFFFF?text=Yogurt' },
+    { id: 7, name: 'Spinach Bundle', category: 'Vegetables', price: 80, image: 'https://via.placeholder.com/200/A8E6CF/FFFFFF?text=Spinach' },
+    { id: 8, name: 'Banana (1 dozen)', category: 'Fruits', price: 100, image: 'https://via.placeholder.com/200/FFD3B6/FFFFFF?text=Banana' },
+    { id: 9, name: 'Cheese Block', category: 'Dairy', price: 350, image: 'https://via.placeholder.com/200/FFAAA5/FFFFFF?text=Cheese' },
+    { id: 10, name: 'Broccoli', category: 'Vegetables', price: 120, image: 'https://via.placeholder.com/200/FF8B94/FFFFFF?text=Broccoli' }
+  ];
+
+  // Coupon Database
+  const coupons = {
+    'WELCOME10': { discount: 10, type: 'percentage', minAmount: 0 },
+    'BULK20': { discount: 20, type: 'percentage', minAmount: 5000 },
+    'FRESH15': { discount: 15, type: 'percentage', minAmount: 0, category: 'Vegetables' }
+  };
+
+  // Application State
+  let cart = [];
+  let filteredProducts = [...products];
+  let currentFilter = 'all';
+  let appliedCoupon = null;
+  let orderHistory = [];
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', function() {
+    loadCart();
+    loadOrderHistory();
+    renderProducts();
+    updateCartDisplay();
+  });
+
+  // ============ PRODUCT MANAGEMENT ============
+
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    
+    if (filteredProducts.length === 0) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><div class="empty-state-icon">🔍</div><p>No products found</p></div>';
+      return;
+    }
+
+    grid.innerHTML = filteredProducts.map(product => `
+      <div class="card">
+        <img src="${product.image}" alt="${product.name}">
+        <div class="card-content">
+          <h3>${product.name}</h3>
+          <div class="card-category">${product.category}</div>
+          <p>${product.price} Tk</p>
+          <div class="card-actions">
+            <div class="quantity-control">
+              <button class="qty-btn" onclick="updateProductQty(${product.id}, -1)">-</button>
+              <div class="qty-display" id="qty-${product.id}">1</div>
+              <button class="qty-btn" onclick="updateProductQty(${product.id}, 1)">+</button>
+            </div>
+            <button class="add-btn" onclick="addToCart(${product.id})">Add</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  let productQuantities = {};
+
+  function updateProductQty(productId, change) {
+    if (!productQuantities[productId]) productQuantities[productId] = 1;
+    productQuantities[productId] += change;
+    if (productQuantities[productId] < 1) productQuantities[productId] = 1;
+    document.getElementById(`qty-${productId}`).textContent = productQuantities[productId];
+  }
+
+  function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    const quantity = productQuantities[productId] || 1;
+    
+    const existingItem = cart.find(item => item.id === productId);
+    
+    if (existingItem) {
+      existingItem.quantity += quantity;
+    } else {
+      cart.push({
+        ...product,
+        quantity: quantity
+      });
+    }
+    
+    productQuantities[productId] = 1;
+    document.getElementById(`qty-${productId}`).textContent = 1;
+    
+    saveCart();
+    updateCartDisplay();
+    showNotification(`${product.name} added to cart!`);
+  }
+
+  function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    saveCart();
+    updateCartDisplay();
+  }
+
+  function updateCartItemQty(productId, newQty) {
+    if (newQty < 1) {
+      removeFromCart(productId);
+      return;
+    }
+    
+    const item = cart.find(item => item.id === productId);
+    if (item) {
+      item.quantity = newQty;
+      saveCart();
+      updateCartDisplay();
+    }
+  }
+
+  function clearCart() {
+    if (cart.length === 0) {
+      alert('Cart is already empty');
+      return;
+    }
+    if (confirm('Are you sure you want to clear the cart?')) {
+      cart = [];
+      appliedCoupon = null;
+      saveCart();
+      updateCartDisplay();
+      showNotification('Cart cleared!');
+    }
+  }
+
+  // ============ SEARCH & FILTER ============
+
+  function searchProducts() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    
+    filteredProducts = products.filter(product => {
+      const matchesSearch = product.name.toLowerCase().includes(searchTerm);
+      const matchesFilter = currentFilter === 'all' || product.category === currentFilter;
+      return matchesSearch && matchesFilter;
+    });
+    
+    renderProducts();
+  }
+
+  function filterByCategory(category) {
+    currentFilter = category;
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    if (category === 'all') {
+      filteredProducts = products;
+    } else {
+      filteredProducts = products.filter(p => p.category === category);
+    }
+    
+    renderProducts();
+  }
+
+  // ============ CART DISPLAY ============
+
+  function updateCartDisplay() {
+    const cartItemsDiv = document.getElementById('cartItems');
+    const cartCount = document.getElementById('cartCount');
+    
+    cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+    
+    if (cart.length === 0) {
+      cartItemsDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🛒</div><p>Your cart is empty</p></div>';
+      document.getElementById('checkoutBtn').disabled = true;
+    } else {
+      cartItemsDiv.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="item-info">
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">${item.price} Tk × ${item.quantity}</div>
+          </div>
+          <div class="item-controls">
+            <div class="quantity-control">
+              <button class="qty-btn" onclick="updateCartItemQty(${item.id}, ${item.quantity - 1})">-</button>
+              <div class="qty-display">${item.quantity}</div>
+              <button class="qty-btn" onclick="updateCartItemQty(${item.id}, ${item.quantity + 1})">+</button>
+            </div>
+            <button class="remove-btn" onclick="removeFromCart(${item.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('checkoutBtn').disabled = false;
+    }
+    
+    calculateTotals();
+  }
+
+  // ============ CART CALCULATIONS ============
+
+  function calculateTotals() {
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    let discount = 0;
+    
+    if (appliedCoupon) {
+      const coupon = coupons[appliedCoupon];
+      
+      // Check minimum amount
+      if (coupon.minAmount && subtotal < coupon.minAmount) {
+        appliedCoupon = null;
+        showNotification(`Coupon requires minimum order of ${coupon.minAmount} Tk`, 'error');
+      } else {
+        // Calculate discount
+        if (coupon.type === 'percentage') {
+          // If category specific, only discount those items
+          if (coupon.category) {
+            const categorySubtotal = cart
+              .filter(item => item.category === coupon.category)
+              .reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            discount = Math.round(categorySubtotal * coupon.discount / 100);
+          } else {
+            discount = Math.round(subtotal * coupon.discount / 100);
+          }
+        }
+      }
+    }
+    
+    const deliveryFee = getDeliveryFee();
+    const total = subtotal - discount + deliveryFee;
+    
+    document.getElementById('subtotal').textContent = subtotal + ' Tk';
+    document.getElementById('discount').textContent = discount + ' Tk';
+    document.getElementById('deliveryFee').textContent = deliveryFee + ' Tk';
+    document.getElementById('total').textContent = total + ' Tk';
+  }
+
+  function getDeliveryFee() {
+    const district = document.getElementById('deliveryDistrict').value;
+    const feeMap = {
+      'dhaka': 100,
+      'chittagong': 150,
+      'sylhet': 200,
+      'khulna': 200,
+      'rajshahi': 200,
+      'barisal': 250,
+      'rangpur': 250
+    };
+    return feeMap[district] || 0;
+  }
+
+  function updateDeliveryFee() {
+    calculateTotals();
+  }
+
+  // ============ COUPON SYSTEM ============
+
+  function applyCoupon() {
+    const couponCode = document.getElementById('couponInput').value.toUpperCase();
+    
+    if (!couponCode) {
+      showNotification('Please enter a coupon code', 'error');
+      return;
+    }
+    
+    if (!coupons[couponCode]) {
+      showNotification('Invalid coupon code', 'error');
+      return;
+    }
+    
+    if (cart.length === 0) {
+      showNotification('Please add items to cart first', 'error');
+      return;
+    }
+    
+    appliedCoupon = couponCode;
+    document.getElementById('couponInput').value = '';
+    calculateTotals();
+    showNotification(`Coupon ${couponCode} applied! 🎉`);
+  }
+
+  // ============ CHECKOUT & PAYMENT ============
+
+  function proceedToCheckout() {
+    if (cart.length === 0) {
+      showNotification('Please add items to cart', 'error');
+      return;
+    }
+    
+    document.getElementById('checkoutModal').classList.add('show');
+  }
+
+  function closeCheckoutModal() {
+    document.getElementById('checkoutModal').classList.remove('show');
+  }
+
+  function placeOrder() {
+    const name = document.getElementById('orderName').value.trim();
+    const phone = document.getElementById('orderPhone').value.trim();
+    const email = document.getElementById('orderEmail').value.trim();
+    const address = document.getElementById('orderAddress').value.trim();
+    const district = document.getElementById('deliveryDistrict').value;
+    const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+    
+    // Validation
+    if (!name || !phone || !address || !district) {
+      showNotification('Please fill all required fields', 'error');
+      return;
+    }
+    
+    if (!/^01[3-9]\d{8}$/.test(phone)) {
+      showNotification('Please enter a valid Bangladesh phone number', 'error');
+      return;
+    }
+    
+    // Create order
+    const order = {
+      id: Date.now(),
+      date: new Date().toLocaleString(),
+      name: name,
+      phone: phone,
+      email: email,
+      address: address,
+      district: district,
+      items: cart.map(item => `${item.name} (${item.quantity}x)`),
+      subtotal: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+      discount: parseInt(document.getElementById('discount').textContent),
+      deliveryFee: getDeliveryFee(),
+      total: parseInt(document.getElementById('total').textContent),
+      paymentMethod: paymentMethod
+    };
+    
+    // Save to history
+    orderHistory.push(order);
+    saveOrderHistory();
+    
+    // Close modal
+    closeCheckoutModal();
+    
+    // Process payment
+    if (paymentMethod === 'whatsapp') {
+      processWhatsAppPayment(order);
+    } else if (paymentMethod === 'bkash') {
+      processBkashPayment(order);
+    } else if (paymentMethod === 'nagad') {
+      processNagadPayment(order);
+    } else if (paymentMethod === 'cod') {
+      processCOD(order);
+    }
+    
+    // Clear cart and form
+    cart = [];
+    appliedCoupon = null;
+    saveCart();
+    updateCartDisplay();
+    document.getElementById('orderName').value = '';
+    document.getElementById('orderPhone').value = '';
+    document.getElementById('orderEmail').value = '';
+    document.getElementById('orderAddress').value = '';
+    document.getElementById('deliveryDistrict').value = '';
+    
+    showNotification('Order placed successfully! ✅');
+  }
+
+  function processWhatsAppPayment(order) {
+    const message = `🛒 *Fresh Food BD Order*\n\n` +
+      `Name: ${order.name}\n` +
+      `Phone: ${order.phone}\n` +
+      `Address: ${order.address}\n` +
+      `District: ${order.district}\n\n` +
+      `Items:\n${order.items.join('\n')}\n\n` +
+      `Subtotal: ${order.subtotal} Tk\n` +
+      `Discount: ${order.discount} Tk\n` +
+      `Delivery Fee: ${order.deliveryFee} Tk\n` +
+      `Total: ${order.total} Tk\n\n` +
+      `Order ID: ${order.id}`;
+    
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/8801XXXXXXXXX?text=${encodedMessage}`;
+    window.open(whatsappUrl, '_blank');
+  }
+
+  function processBkashPayment(order) {
+    alert(`bKash Payment\n\nOrder ID: ${order.id}\nAmount: ${order.total} Tk\n\nPlease complete payment on our mobile app.`);
+  }
+
+  function processNagadPayment(order) {
+    alert(`Nagad Payment\n\nOrder ID: ${order.id}\nAmount: ${order.total} Tk\n\nPlease complete payment on Nagad app.`);
+  }
+
+  function processCOD(order) {
+    alert(`Cash on Delivery\n\nOrder ID: ${order.id}\nAmount: ${order.total} Tk\n\nPay when items are delivered.`);
+  }
+
+  // ============ ORDER HISTORY ============
+
+  function renderOrderHistory() {
+    const container = document.getElementById('orderHistoryContainer');
+    
+    if (orderHistory.length === 0) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><p>No orders yet</p></div>';
+      return;
+    }
+    
+    container.innerHTML = `
+      <table class="order-history-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${orderHistory.reverse().map(order => `
+            <tr>
+              <td>#${order.id}</td>
+              <td><div class="order-date">${order.date}</div></td>
+              <td><div class="order-items">${order.items.slice(0, 2).join(', ')}${order.items.length > 2 ? '...' : ''}</div></td>
+              <td><div class="order-amount">${order.total} Tk</div></td>
+              <td><span style="color: #27ae60; font-weight: bold;">✓ Placed</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // ============ STORAGE ============
+
+  function saveCart() {
+    localStorage.setItem('freshFoodCart', JSON.stringify(cart));
+  }
+
+  function loadCart() {
+    const saved = localStorage.getItem('freshFoodCart');
+    if (saved) {
+      cart = JSON.parse(saved);
+    }
+  }
+
+  function saveOrderHistory() {
+    localStorage.setItem('freshFoodOrderHistory', JSON.stringify(orderHistory));
+  }
+
+  function loadOrderHistory() {
+    const saved = localStorage.getItem('freshFoodOrderHistory');
+    if (saved) {
+      orderHistory = JSON.parse(saved);
+    }
+  }
+
+  // ============ UI UTILITIES ============
+
+  function switchTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+      tab.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-button').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+    
+    // Render history if switching to history tab
+    if (tabName === 'history') {
+      renderOrderHistory();
+    }
+  }
+
+  function showNotification(message, type = 'success') {
+    // You can enhance this with a toast notification library
+    console.log(`${type.toUpperCase()}: ${message}`);
+  }
+
+  // Close modal when clicking outside
+  window.onclick = function(event) {
+    const modal = document.getElementById('checkoutModal');
+    if (event.target === modal) {
+      closeCheckoutModal();
+    }
+  }
+</script>
+
+</body>
+</html>
